@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// 한 달 한 권 챌린지 — Firestore 보안 규칙
+// - members/{mid}: 누구나 읽기. 쓰기는 PIN 으로 인증된 기기(claims)만.
+// - pins/{mid}:    참여할 때 한 번만 만들 수 있고 아무도 읽을 수 없음.
+// - claims/{mid_uid}: 이 기기(익명 uid)가 해당 참여자임을 PIN 으로 증명한 기록. 읽기 불가.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function path(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+
+    match /members/{mid} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && existsAfter(path('claims', mid + '_' + request.auth.uid))
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() > 0
+        && request.resource.data.nickname.size() <= 20;
+      allow delete: if false;
+    }
+
+    match /pins/{mid} {
+      allow read: if false;
+      allow create: if signedIn()
+        && !exists(path('members', mid))
+        && request.resource.data.keys().hasOnly(['pin'])
+        && request.resource.data.pin is string
+        && request.resource.data.pin.matches('^[0-9]{4}$');
+      allow update, delete: if false;
+    }
+
+    match /claims/{cid} {
+      allow read: if false;
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && cid == request.resource.data.mid + '_' + request.auth.uid
+        && request.resource.data.pin == getAfter(path('pins', request.resource.data.mid)).data.pin;
+      allow delete: if false;
+    }
+  }
+}

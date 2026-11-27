@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한 달 한 권 챌린지</title>
+<meta name="description" content="매일 10쪽 독서 인증, 이달의 책, 달성현황과 발전기금을 함께 보는 독서 챌린지 보드">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>body { margin: 0; } [hidden] { display: none !important; }</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="eyebrow">READING CHALLENGE</div>
+        <h1>한 달 한 권 챌린지</h1>
+      </div>
+      <div class="month" role="group" aria-label="월 선택">
+        <button class="icon-btn" id="prevM" aria-label="이전 달">‹</button>
+        <b id="monthLbl">—</b>
+        <button class="icon-btn" id="nextM" aria-label="다음 달">›</button>
+      </div>
+    </div>
+    <div class="rules">
+      <span class="rule">매일 최소 10페이지 읽고 인증</span>
+      <span class="rule">한 달에 책 한 권</span>
+      <span class="rule fee">미인증 하루 1,000원</span>
+      <span class="rule fee">한 달 책 미완독 5,000원 (커피값)</span>
+    </div>
+    <div class="meet" id="meet"></div>
+  </header>
+
+  <section id="mineSec" aria-labelledby="mineH">
+    <div class="sec-head"><h2 id="mineH">내 기록</h2><span class="muted" id="whoami"></span></div>
+    <div id="mine"><div class="notice">기록을 불러오는 중이에요…</div></div>
+  </section>
+
+  <section aria-labelledby="boardH">
+    <div class="sec-head"><h2 id="boardH">달성현황</h2><span class="muted" id="loadNote"></span></div>
+    <div class="fund" id="fund"></div>
+    <div class="cards" id="cards"></div>
+    <div class="grid-wrap"><table class="grid" id="grid"></table></div>
+    <div class="legend">
+      <span><i class="cell done">✓</i>달성</span>
+      <span><i class="cell part"></i>기록했지만 미달성</span>
+      <span><i class="cell miss"></i>미인증 (1,000원)</span>
+      <span><i class="cell today"></i>오늘</span>
+      <span>칸을 누르면 그날 기록을 볼 수 있어요</span>
+    </div>
+    <div class="detail" id="detail" hidden></div>
+  </section>
+
+  <section aria-labelledby="feedH">
+    <div class="sec-head"><h2 id="feedH">독서 노트</h2><span class="muted">이번 달 모두의 기록</span></div>
+    <div class="feed" id="feed"></div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
