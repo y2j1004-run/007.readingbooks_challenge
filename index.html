@@ -1,0 +1,507 @@
+<title>한 달 한 권 챌린지</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column — header with month + meetup, my log, everyone's standing, the reading-note feed. */
+:root {
+  --paper: #F3F5F1; --surface: #FFFFFF; --ink: #1B2420; --muted: #5E6B65; --line: #D9DFDA;
+  --accent: #1D6A54; --accent-ink: #FFFFFF; --accent-soft: #DDEDE5;
+  --mark: #F3D458; --mark-ink: #3A3000;
+  --warn: #B0502A; --warn-soft: #F6E2D8; --part: #B9801A; --part-soft: #F7EBCF;
+  --font-display: "Gowun Batang", "Nanum Myeongjo", Georgia, serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --surface: #19201D; --ink: #E4EBE7; --muted: #98A59F; --line: #2B3531;
+  --accent: #5CC09A; --accent-ink: #0C1A14; --accent-soft: #1D372D;
+  --mark: #E2C04A; --mark-ink: #2A2300;
+  --warn: #E48A63; --warn-soft: #3B2620; --part: #E1AA45; --part-soft: #3A2F18; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #111614; --surface: #19201D; --ink: #E4EBE7; --muted: #98A59F; --line: #2B3531;
+  --accent: #5CC09A; --accent-ink: #0C1A14; --accent-soft: #1D372D;
+  --mark: #E2C04A; --mark-ink: #2A2300;
+  --warn: #E48A63; --warn-soft: #3B2620; --part: #E1AA45; --part-soft: #3A2F18; color-scheme: dark }
+
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
+
+/* header */
+.top { display: grid; gap: 14px; }
+.top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.month { display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.month b { font-family: var(--font-mono); font-size: 15px; min-width: 92px; text-align: center; }
+.icon-btn { border: 0; background: transparent; color: var(--ink); width: 32px; height: 32px; border-radius: 999px; cursor: pointer; font-size: 16px; }
+.icon-btn:hover { background: var(--accent-soft); }
+.rules { display: flex; flex-wrap: wrap; gap: 8px; }
+.rule { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.rule.fee { border-color: var(--warn); color: var(--warn); }
+.meet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 12px 16px; border-radius: 12px; background: var(--mark); color: var(--mark-ink); }
+.meet strong { font-size: 16px; }
+
+section { display: grid; gap: 14px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+
+/* my log */
+.mine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+@media (max-width: 760px) { .mine { grid-template-columns: minmax(0, 1fr); } }
+.form { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.row > .field { flex: 1 1 110px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label, .lbl { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+input[type=text], input[type=number], input[type=date], textarea {
+  font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-width: 0; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-weight: 600; border-radius: 8px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.danger { background: transparent; color: var(--warn); border-color: var(--warn-soft); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; text-decoration: underline; }
+.mystats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.mystats b { font-family: var(--font-mono); }
+.notice { padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+
+/* standings */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+.card.me { border-color: var(--accent); }
+.card .who { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card .who b { font-size: 15px; }
+.card .book { font-family: var(--font-display); font-size: 15px; overflow-wrap: anywhere; }
+.bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.kv { display: flex; justify-content: space-between; font-size: 13px; gap: 8px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.pill.ok { background: var(--accent-soft); color: var(--accent); }
+.pill.no { background: var(--warn-soft); color: var(--warn); }
+.pill.wait { background: var(--part-soft); color: var(--part); }
+.fund { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 14px; }
+.fund b { font-family: var(--font-mono); font-size: 18px; color: var(--warn); }
+
+/* grid */
+.grid-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+table.grid { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.grid th, .grid td { padding: 0; text-align: center; }
+.grid thead th { font-family: var(--font-mono); font-weight: 500; color: var(--muted); height: 34px; min-width: 28px; }
+.grid thead th.sat { color: var(--accent); }
+.grid thead th.sun { color: var(--warn); }
+.grid thead th.meetday { background: var(--mark); color: var(--mark-ink); border-radius: 6px 6px 0 0; }
+.grid thead th.today { color: var(--ink); font-weight: 700; text-decoration: underline; }
+.grid .name { position: sticky; left: 0; background: var(--surface); text-align: left; padding: 0 12px; min-width: 76px; max-width: 120px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--line); z-index: 1; }
+.grid tbody td { height: 34px; }
+.cell { width: 22px; height: 22px; margin: 0 auto; border-radius: 6px; border: 0; padding: 0; display: grid; place-items: center; font: 600 11px/1 var(--font-mono); background: transparent; color: var(--muted); }
+button.cell { cursor: pointer; }
+.cell.done { background: var(--accent); color: var(--accent-ink); }
+.cell.part { background: var(--part-soft); color: var(--part); box-shadow: inset 0 0 0 1.5px var(--part); }
+.cell.miss { background: var(--warn-soft); color: var(--warn); }
+.cell.today { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cell.future, .cell.pre { background: transparent; }
+.cell.future::after, .cell.pre::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+.cell.sel { outline: 2px solid var(--mark); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .cell { width: 14px; height: 14px; margin: 0; border-radius: 4px; }
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+
+/* feed */
+.feed { display: grid; gap: 10px; }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+.note .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 13px; }
+.note .meta b { font-size: 14px; }
+.note .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; }
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width .4s ease; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="eyebrow">READING CHALLENGE</div>
+        <h1>한 달 한 권 챌린지</h1>
+      </div>
+      <div class="month" role="group" aria-label="월 선택">
+        <button class="icon-btn" id="prevM" aria-label="이전 달">‹</button>
+        <b id="monthLbl">—</b>
+        <button class="icon-btn" id="nextM" aria-label="다음 달">›</button>
+      </div>
+    </div>
+    <div class="rules">
+      <span class="rule">매일 최소 10페이지 읽고 인증</span>
+      <span class="rule">한 달에 책 한 권</span>
+      <span class="rule fee">미인증 하루 1,000원</span>
+      <span class="rule fee">한 달 책 미완독 5,000원 (커피값)</span>
+    </div>
+    <div class="meet" id="meet"></div>
+  </header>
+
+  <section id="mineSec" aria-labelledby="mineH">
+    <div class="sec-head"><h2 id="mineH">내 기록</h2><span class="muted" id="whoami"></span></div>
+    <div id="mine"><div class="notice">기록을 불러오는 중이에요…</div></div>
+  </section>
+
+  <section aria-labelledby="boardH">
+    <div class="sec-head"><h2 id="boardH">달성현황</h2><span class="muted" id="loadNote"></span></div>
+    <div class="fund" id="fund"></div>
+    <div class="cards" id="cards"></div>
+    <div class="grid-wrap"><table class="grid" id="grid"></table></div>
+    <div class="legend">
+      <span><i class="cell done">✓</i>달성</span>
+      <span><i class="cell part"></i>기록했지만 미달성</span>
+      <span><i class="cell miss"></i>미인증 (1,000원)</span>
+      <span><i class="cell today"></i>오늘</span>
+      <span>칸을 누르면 그날 기록을 볼 수 있어요</span>
+    </div>
+    <div class="detail" id="detail" hidden></div>
+  </section>
+
+  <section aria-labelledby="feedH">
+    <div class="sec-head"><h2 id="feedH">독서 노트</h2><span class="muted">이번 달 모두의 기록</span></div>
+    <div class="feed" id="feed"></div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+const ymOf = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1);
+const todayStr = () => { const d = new Date(); return ymOf(d) + "-" + pad(d.getDate()); };
+const daysIn = (ym) => { const [y, m] = ym.split("-").map(Number); return new Date(y, m, 0).getDate(); };
+const dowOf = (ym, d) => { const [y, m] = ym.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
+const lastSat = (ym) => { for (let d = daysIn(ym); d > 0; d--) if (dowOf(ym, d) === 6) return d; };
+const shiftYm = (ym, k) => { const [y, m] = ym.split("-").map(Number); return ymOf(new Date(y, m - 1 + k, 1)); };
+const won = (n) => n.toLocaleString("ko-KR") + "원";
+const mLabel = (ym) => { const [y, m] = ym.split("-"); return y + "." + m; };
+
+const S = { ym: ymOf(new Date()), members: {}, myId: null, db: null, ready: false, readOnly: false, selDay: null, detail: null, editingName: false, defaultName: "" };
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2200); }
+
+function monthRec(uid, ym) { return S.members[uid]?.months?.[ym] || null; }
+
+function stats(rec, ym) {
+  const n = daysIn(ym), t = todayStr(), tym = t.slice(0, 7), tday = +t.slice(8);
+  let start = 1;
+  if (rec.startDate && rec.startDate.slice(0, 7) === ym) start = +rec.startDate.slice(8);
+  const judgedEnd = ym < tym ? n : ym > tym ? 0 : tday - 1;
+  const days = rec.days || {};
+  let done = 0, pages = 0, maxTo = 0, missed = 0;
+  for (const k in days) { const e = days[k]; if (!e) continue; pages += +e.pages || 0; maxTo = Math.max(maxTo, +e.to || 0); if (e.done) done++; }
+  for (let d = start; d <= judgedEnd; d++) { const e = days[pad(d)]; if (!(e && e.done)) missed++; }
+  const monthOver = ym < tym;
+  const bookFine = monthOver && !rec.finished ? 5000 : 0;
+  const upto = ym < tym ? n : ym > tym ? 0 : tday;
+  const elapsed = Math.max(0, upto - start + 1);
+  return { done, pages, maxTo, missed, bookFine, fine: missed * 1000 + bookFine, elapsed, start, monthOver, judgedEnd };
+}
+
+function cellState(rec, ym, d, st) {
+  const e = rec?.days?.[pad(d)];
+  if (e && e.done) return "done";
+  if (e) return "part";
+  if (!rec || d < st.start) return "pre";
+  if (d <= st.judgedEnd) return "miss";
+  const t = todayStr();
+  if (ym === t.slice(0, 7) && d === +t.slice(8)) return "today";
+  return "future";
+}
+
+function memberIds() {
+  return Object.keys(S.members).sort((a, b) => {
+    if (a === S.myId) return -1; if (b === S.myId) return 1;
+    return (S.members[a].nickname || "").localeCompare(S.members[b].nickname || "", "ko");
+  });
+}
+
+/* ---------- header ---------- */
+function renderHeader() {
+  $("#monthLbl").textContent = mLabel(S.ym);
+  const ls = lastSat(S.ym), [y, m] = S.ym.split("-").map(Number);
+  const meetDate = new Date(y, m - 1, ls), now = new Date(); now.setHours(0, 0, 0, 0);
+  const dd = Math.round((meetDate - now) / 86400000);
+  const dtxt = dd > 0 ? "D-" + dd : dd === 0 ? "오늘!" : "지난 모임";
+  $("#meet").innerHTML = `<strong>${m}월 ${ls}일 (토) 마지막주 모임</strong><span>달리기모임 후 커피 · 소감 나누기 1시간</span><span class="num">${dtxt}</span>`;
+}
+
+/* ---------- board ---------- */
+function renderBoard() {
+  const ym = S.ym, n = daysIn(ym), ls = lastSat(ym), t = todayStr();
+  const ids = memberIds();
+  const active = ids.filter((id) => monthRec(id, ym));
+  let total = 0;
+  const cards = active.map((id) => {
+    const mem = S.members[id], rec = monthRec(id, ym), st = stats(rec, ym);
+    total += st.fine;
+    const tp = +rec.totalPages || 0, pct = tp ? Math.min(100, Math.round((st.maxTo / tp) * 100)) : 0;
+    const bookPill = rec.finished ? `<span class="pill ok">완독</span>` : st.monthOver ? `<span class="pill no">미완독 +5,000</span>` : `<span class="pill wait">읽는 중</span>`;
+    return `<div class="card${id === S.myId ? " me" : ""}">
+      <div class="who"><b>${esc(mem.nickname || "이름 없음")}</b>${bookPill}</div>
+      <div class="book">${rec.book ? esc(rec.book) : '<span class="muted">책 제목 미입력</span>'}</div>
+      <div class="bar" aria-hidden="true"><i style="width:${rec.finished ? 100 : pct}%"></i></div>
+      <div class="kv"><span class="muted">진행</span><span class="num">${tp ? `p.${st.maxTo} / ${tp} (${rec.finished ? 100 : pct}%)` : `누적 ${st.pages}쪽`}</span></div>
+      <div class="kv"><span class="muted">달성</span><span class="num">${st.done} / ${st.elapsed}일</span></div>
+      <div class="kv"><span class="muted">발전기금</span><span class="num" style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</span></div>
+    </div>`;
+  });
+  $("#cards").innerHTML = cards.length ? cards.join("") : `<div class="empty" style="grid-column:1/-1">${S.ready ? `${+ym.slice(5)}월에 책을 등록한 사람이 아직 없어요. 위 ‘내 기록’에서 이번 달 책을 등록해 보세요.` : "불러오는 중…"}</div>`;
+  $("#fund").innerHTML = active.length ? `<span>${+ym.slice(5)}월 참여 <b style="color:var(--ink)">${active.length}</b>명 · 발전기금 누적</span><b>${won(total)}</b>` : "";
+
+  let head = `<thead><tr><th class="name">이름</th>`;
+  for (let d = 1; d <= n; d++) {
+    const w = dowOf(ym, d), cls = [w === 6 ? "sat" : w === 0 ? "sun" : "", d === ls ? "meetday" : "", ym + "-" + pad(d) === t ? "today" : ""].join(" ");
+    head += `<th class="${cls}" title="${+ym.slice(5)}/${d} (${DOW[w]})${d === ls ? " 모임" : ""}">${d}</th>`;
+  }
+  head += `</tr></thead>`;
+  let body = "<tbody>";
+  for (const id of active) {
+    const rec = monthRec(id, ym), st = stats(rec, ym);
+    body += `<tr><th class="name" scope="row">${esc(S.members[id].nickname || "이름 없음")}</th>`;
+    for (let d = 1; d <= n; d++) {
+      const cs = cellState(rec, ym, d, st), has = cs === "done" || cs === "part";
+      const sel = S.detail && S.detail.id === id && S.detail.d === d ? " sel" : "";
+      const label = `${S.members[id].nickname || ""} ${d}일`;
+      body += `<td>${has || (id === S.myId && cs !== "future") ? `<button class="cell ${cs}${sel}" data-id="${esc(id)}" data-d="${d}" aria-label="${esc(label)}">${cs === "done" ? "✓" : ""}</button>` : `<i class="cell ${cs}"></i>`}</td>`;
+    }
+    body += "</tr>";
+  }
+  body += "</tbody>";
+  $("#grid").innerHTML = active.length ? head + body : "";
+  renderDetail();
+}
+
+function renderDetail() {
+  const el = $("#detail");
+  if (!S.detail) { el.hidden = true; return; }
+  const { id, d } = S.detail, rec = monthRec(id, S.ym), e = rec?.days?.[pad(d)], name = S.members[id]?.nickname || "";
+  if (!rec) { el.hidden = true; return; }
+  const w = DOW[dowOf(S.ym, d)];
+  el.hidden = false;
+  el.innerHTML = `<div class="sec-head"><h3>${esc(name)} · ${+S.ym.slice(5)}월 ${d}일 (${w})</h3><button class="link" id="closeDetail">닫기</button></div>` +
+    (e ? `<div class="muted num">${e.from || e.to ? `p.${esc(e.from || "?")} – ${esc(e.to || "?")} · ` : ""}${esc(e.pages || 0)}쪽 · ${e.done ? '<span class="pill ok">달성</span>' : '<span class="pill wait">미달성</span>'}</div>${e.note ? `<div class="body" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.note)}</div>` : '<div class="muted">메모 없음</div>'}`
+       : `<div class="muted">이날 기록이 없어요.</div>`);
+  $("#closeDetail").onclick = () => { S.detail = null; renderBoard(); };
+}
+
+$("#grid").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button.cell"); if (!b) return;
+  const id = b.dataset.id, d = +b.dataset.d;
+  S.detail = { id, d };
+  if (id === S.myId) { S.selDay = d; fillDayForm(); }
+  renderBoard();
+});
+
+/* ---------- feed ---------- */
+function renderFeed() {
+  const ym = S.ym, items = [];
+  for (const id of Object.keys(S.members)) {
+    const rec = monthRec(id, ym); if (!rec?.days) continue;
+    for (const k in rec.days) { const e = rec.days[k]; if (e) items.push({ id, d: +k, e, book: rec.book }); }
+  }
+  items.sort((a, b) => b.d - a.d || (b.e.at || "").localeCompare(a.e.at || ""));
+  $("#feed").innerHTML = items.length ? items.map(({ id, d, e, book }) => `
+    <article class="note">
+      <div class="meta"><b>${esc(S.members[id].nickname || "이름 없음")}</b><span class="num muted">${+ym.slice(5)}/${d} (${DOW[dowOf(ym, d)]})</span>${book ? `<span class="muted">《${esc(book)}》</span>` : ""}<span class="num muted">${e.from || e.to ? `p.${esc(e.from || "?")}–${esc(e.to || "?")} · ` : ""}${esc(e.pages || 0)}쪽</span>${e.done ? '<span class="pill ok">달성</span>' : '<span class="pill wait">미달성</span>'}</div>
+      ${e.note ? `<div class="body">${esc(e.note)}</div>` : ""}
+    </article>`).join("") : `<div class="empty">${S.ready ? "아직 이번 달 독서 기록이 없어요. 첫 기록을 남겨 보세요." : "불러오는 중…"}</div>`;
+}
+
+/* ---------- my panel ---------- */
+let writeChain = Promise.resolve();
+function saveMine(mutate, okMsg) {
+  if (!S.db || !S.myId) return;
+  const cur = structuredClone(S.members[S.myId] || {});
+  mutate(cur);
+  S.members[S.myId] = cur;
+  renderAll(false);
+  writeChain = writeChain.then(() => S.db.doc("entries/" + S.myId).set(cur))
+    .then(() => toast(okMsg || "저장했어요"))
+    .catch((e) => {
+      if (e?.code === "invalid_argument") { S.readOnly = true; toast("이 페이지에 기록할 권한이 없어요. 공유한 사람에게 ‘참여자’ 권한을 요청하세요."); renderMine(); }
+      else toast("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    });
+}
+
+function ensureMonth(cur, ym) {
+  cur.months = cur.months || {};
+  if (!cur.months[ym]) {
+    const t = todayStr();
+    cur.months[ym] = { book: "", totalPages: 0, finished: false, startDate: t.slice(0, 7) === ym ? t : ym + "-01", days: {} };
+  }
+  return cur.months[ym];
+}
+
+function maxDaySelectable() {
+  const t = todayStr(), tym = t.slice(0, 7);
+  if (S.ym < tym) return daysIn(S.ym);
+  if (S.ym > tym) return 0;
+  return +t.slice(8);
+}
+
+function renderMine() {
+  const box = $("#mine");
+  $("#whoami").textContent = "";
+  if (!S.db) { box.innerHTML = `<div class="notice">claude.ai에 로그인하면 기록을 남기고 다른 사람의 기록을 볼 수 있어요.</div>`; return; }
+  if (!S.ready) return;
+  if (!S.myId) { box.innerHTML = `<div class="notice">지금은 보기만 할 수 있어요. 로그인한 상태에서 기록할 수 있어요.</div>`; return; }
+  const me = S.members[S.myId];
+  if (!me) {
+    box.innerHTML = `<div class="panel form" style="max-width:460px">
+      <h3>챌린지에 참여하기</h3>
+      <p class="muted" style="margin:0">다른 참여자에게 보일 이름을 정해 주세요.</p>
+      <div class="field"><label for="joinName">이름</label><input type="text" id="joinName" maxlength="20" value="${esc(S.defaultName)}" placeholder="예: 지윤"></div>
+      <div class="btns"><button class="btn" id="joinBtn" ${S.readOnly ? "disabled" : ""}>참여하기</button></div>
+      ${S.readOnly ? '<div class="muted">기록 권한이 없어요. 공유한 사람에게 ‘참여자’ 권한을 요청하세요.</div>' : ""}
+    </div>`;
+    $("#joinBtn").onclick = () => {
+      const name = $("#joinName").value.trim();
+      if (!name) { toast("이름을 입력해 주세요"); return; }
+      saveMine((c) => { c.nickname = name; c.joinedAt = new Date().toISOString(); ensureMonth(c, S.ym); }, "참여 완료! 이번 달 책을 등록해 보세요");
+    };
+    return;
+  }
+  $("#whoami").innerHTML = S.editingName
+    ? `<span class="btns"><input type="text" id="nameEdit" maxlength="20" value="${esc(me.nickname)}" style="width:140px"><button class="btn ghost" id="nameSave">변경</button></span>`
+    : `${esc(me.nickname)} 님 · <button class="link" id="nameEditBtn">이름 변경</button>`;
+  if (S.editingName) $("#nameSave").onclick = () => { const v = $("#nameEdit").value.trim(); if (!v) return; S.editingName = false; saveMine((c) => (c.nickname = v), "이름을 바꿨어요"); };
+  else $("#nameEditBtn").onclick = () => { S.editingName = true; renderMine(); };
+
+  const rec = monthRec(S.myId, S.ym), mnum = +S.ym.slice(5), maxD = maxDaySelectable();
+  const st = rec ? stats(rec, S.ym) : null;
+  const ro = S.readOnly ? "disabled" : "";
+  box.innerHTML = `<div class="mine">
+    <div class="panel form">
+      <h3>${mnum}월의 책</h3>
+      <div class="field"><label for="bookTitle">도서 제목</label><input type="text" id="bookTitle" maxlength="80" value="${esc(rec?.book || "")}" placeholder="이번 달에 읽을 책"></div>
+      <div class="field"><label for="bookPages">총 페이지</label><input type="number" id="bookPages" min="0" inputmode="numeric" value="${rec?.totalPages || ""}" placeholder="예: 320"></div>
+      <label class="check"><input type="checkbox" id="bookDone" ${rec?.finished ? "checked" : ""}> 완독했어요</label>
+      <div class="btns"><button class="btn" id="bookSave" ${ro}>${rec ? "책 정보 저장" : "이 달 책 등록"}</button></div>
+      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!rec.finished && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}</div>` : ""}
+    </div>
+    <div class="panel form" id="dayPanel">
+      ${maxD ? `<div class="sec-head"><h3>하루 독서 인증</h3><span class="muted" id="dayLbl"></span></div>
+      <div class="row">
+        <div class="field"><label for="dayDate">날짜</label><input type="date" id="dayDate" min="${S.ym}-01" max="${S.ym}-${pad(maxD)}"></div>
+        <div class="field"><label for="pFrom">시작 페이지</label><input type="number" id="pFrom" min="0" inputmode="numeric"></div>
+        <div class="field"><label for="pTo">끝 페이지</label><input type="number" id="pTo" min="0" inputmode="numeric"></div>
+        <div class="field"><label for="pCount">읽은 쪽수</label><input type="number" id="pCount" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label for="dayNote">오늘 읽은 내용 · 소감</label><textarea id="dayNote" maxlength="2000" placeholder="기억에 남는 문장, 줄거리, 느낀 점을 적어 주세요"></textarea></div>
+      <label class="check"><input type="checkbox" id="dayDone"> 오늘 목표 달성 (10쪽 이상)</label>
+      <div class="btns"><button class="btn" id="daySave" ${ro}>인증 저장</button><button class="btn danger" id="dayDel" hidden ${ro}>기록 삭제</button></div>`
+      : `<h3>하루 독서 인증</h3><div class="muted">${mnum}월은 아직 시작 전이에요. 미리 책을 등록해 둘 수 있어요.</div>`}
+    </div>
+  </div>`;
+
+  $("#bookSave").onclick = () => {
+    const book = $("#bookTitle").value.trim(), tp = Math.max(0, parseInt($("#bookPages").value, 10) || 0), fin = $("#bookDone").checked;
+    saveMine((c) => { const r = ensureMonth(c, S.ym); r.book = book; r.totalPages = tp; r.finished = fin; }, fin ? "완독 축하해요!" : "책 정보를 저장했어요");
+  };
+  if (!maxD) return;
+  if (!S.selDay || S.selDay > maxD) S.selDay = maxD;
+  const doneBox = $("#dayDone");
+  let doneTouched = false;
+  doneBox.onchange = () => (doneTouched = true);
+  const recalc = () => {
+    const f = parseInt($("#pFrom").value, 10), t = parseInt($("#pTo").value, 10);
+    if (!isNaN(f) && !isNaN(t) && t >= f) $("#pCount").value = t - f + 1;
+    if (!doneTouched) doneBox.checked = (parseInt($("#pCount").value, 10) || 0) >= 10;
+  };
+  $("#pFrom").oninput = recalc; $("#pTo").oninput = recalc;
+  $("#pCount").oninput = () => { if (!doneTouched) doneBox.checked = (parseInt($("#pCount").value, 10) || 0) >= 10; };
+  $("#dayDate").onchange = () => { const v = $("#dayDate").value; if (v && v.slice(0, 7) === S.ym) { S.selDay = +v.slice(8); fillDayForm(); } };
+  fillDayForm.reset = () => (doneTouched = false);
+  $("#daySave").onclick = () => {
+    const d = S.selDay, from = parseInt($("#pFrom").value, 10), to = parseInt($("#pTo").value, 10);
+    const pages = Math.max(0, parseInt($("#pCount").value, 10) || 0), note = $("#dayNote").value.trim(), done = doneBox.checked;
+    if (!pages && !note && !done) { toast("읽은 쪽수나 내용을 입력해 주세요"); return; }
+    saveMine((c) => {
+      const r = ensureMonth(c, S.ym);
+      r.days = r.days || {};
+      r.days[pad(d)] = { from: isNaN(from) ? null : from, to: isNaN(to) ? null : to, pages, note, done, at: new Date().toISOString() };
+    }, done ? `${d}일 인증 완료!` : `${d}일 기록을 저장했어요`);
+    S.detail = { id: S.myId, d };
+  };
+  $("#dayDel").onclick = () => {
+    const d = S.selDay, b = $("#dayDel");
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "정말 삭제할까요?"; return; }
+    saveMine((c) => { const r = ensureMonth(c, S.ym); if (r.days) delete r.days[pad(d)]; }, `${d}일 기록을 삭제했어요`);
+  };
+  fillDayForm();
+}
+
+function fillDayForm() {
+  if (!$("#dayDate")) return;
+  const d = S.selDay, e = monthRec(S.myId, S.ym)?.days?.[pad(d)];
+  $("#dayDate").value = S.ym + "-" + pad(d);
+  $("#dayLbl").textContent = `${+S.ym.slice(5)}월 ${d}일 (${DOW[dowOf(S.ym, d)]})${e ? " · 기록 있음" : ""}`;
+  $("#pFrom").value = e?.from ?? "";
+  $("#pTo").value = e?.to ?? "";
+  $("#pCount").value = e?.pages || "";
+  $("#dayNote").value = e?.note || "";
+  $("#dayDone").checked = !!e?.done;
+  const del = $("#dayDel"); del.hidden = !e; del.dataset.confirm = ""; del.textContent = "기록 삭제";
+  if (!e) {
+    const days = monthRec(S.myId, S.ym)?.days || {};
+    let last = 0; for (const k in days) if (+k < d && days[k]?.to) last = Math.max(last, +days[k].to);
+    if (last) $("#pFrom").value = last + 1;
+  }
+  fillDayForm.reset?.();
+}
+
+function renderAll(rebuildMine = true) {
+  renderHeader();
+  if (rebuildMine) renderMine();
+  else refreshMyStats();
+  renderBoard();
+  renderFeed();
+}
+function refreshMyStats() {
+  // keep typed inputs; rebuild my panel only when nothing is being edited
+  const a = document.activeElement;
+  if (a && $("#mine").contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return;
+  const keep = S.selDay; renderMine(); S.selDay = keep; fillDayForm();
+}
+
+$("#prevM").onclick = () => { S.ym = shiftYm(S.ym, -1); S.selDay = null; S.detail = null; renderAll(); };
+$("#nextM").onclick = () => { S.ym = shiftYm(S.ym, 1); S.selDay = null; S.detail = null; renderAll(); };
+
+renderAll();
+
+(async () => {
+  const db = await claude.use("db");
+  const user = await claude.use("user");
+  if (!db) { S.ready = true; renderAll(); return; }
+  S.db = db;
+  S.myId = (await user?.id()) || null;
+  S.defaultName = (await user?.name()) || "";
+  if (user && (await user.can("data.write")) === false) S.readOnly = true;
+  const timer = setTimeout(() => { $("#loadNote").textContent = "연결이 늦어지고 있어요. 내용이 최신이 아닐 수 있어요."; }, 10000);
+  let first = true;
+  db.collection("entries").onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); $("#loadNote").textContent = ""; }
+    const next = {};
+    snap.docs.forEach((d) => { if (d.exists) next[d.id] = d.data(); });
+    S.members = next;
+    const wasReady = S.ready; S.ready = true;
+    if (first || !wasReady) { first = false; renderAll(); } else renderAll(false);
+  }, () => { clearTimeout(timer); $("#loadNote").textContent = "기록을 불러오지 못했어요. 페이지를 다시 열어 주세요."; S.ready = true; renderAll(); });
+})();
+</script>
