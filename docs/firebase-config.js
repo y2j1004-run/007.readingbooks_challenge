@@ -1,10 +1,10 @@
-// Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹) → "SDK 설정 및 구성"의 값을 붙여넣으세요.
-// 이 값들은 공개되어도 괜찮은 식별자입니다. 데이터 보호는 firestore.rules 가 담당합니다.
+// Firebase 웹 앱 설정값. 공개되어도 괜찮은 식별자이며, 데이터 보호는 firestore.rules 가 담당합니다.
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyA4fiqA19GZjNOBac1j65hSpTrhc4nAq7c",
+  authDomain: "reading1004.firebaseapp.com",
+  projectId: "reading1004",
+  storageBucket: "reading1004.firebasestorage.app",
+  messagingSenderId: "433035541078",
+  appId: "1:433035541078:web:a6b5ab4bd8c472d172d9f7",
+  measurementId: "G-58VV2PCSKK",
 };
