@@ -130,3 +130,8 @@ select { font: inherit; color: var(--ink); background: var(--paper); border: 1px
 .setup { padding: 18px; border-radius: 12px; border: 1px dashed var(--warn); background: var(--warn-soft); display: grid; gap: 6px; }
 .setup code { font-family: var(--font-mono); font-size: 13px; }
 .grid-wrap:has(table:empty) { display: none; }
+.bk { display: grid; gap: 4px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.books { display: grid; gap: 10px; }
+.book-row { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.book-row input[type=text], .book-row input[type=number] { background: var(--surface); }
+.book-row .row-head { display: flex; justify-content: space-between; align-items: center; }
