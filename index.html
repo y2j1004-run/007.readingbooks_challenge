@@ -125,6 +125,12 @@ button.cell { cursor: pointer; }
 .empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; font-size: 14px; }
 
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; }
+select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-width: 0; }
+.bk { display: grid; gap: 4px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.books { display: grid; gap: 10px; }
+.book-row { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.book-row input[type=text], .book-row input[type=number] { background: var(--surface); }
+.book-row .row-head { display: flex; justify-content: space-between; align-items: center; }
 @media (prefers-reduced-motion: no-preference) { .bar i { transition: width .4s ease; } }
 </style>
 
@@ -196,6 +202,19 @@ const S = { ym: ymOf(new Date()), members: {}, myId: null, db: null, ready: fals
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2200); }
 
 function monthRec(uid, ym) { return S.members[uid]?.months?.[ym] || null; }
+// 한 달에 여러 권: months[ym].books = [{title,totalPages,finished}] (예전 단일 book 필드도 읽음)
+function booksOf(rec) {
+  if (!rec) return [];
+  if (Array.isArray(rec.books) && rec.books.length) return rec.books;
+  return [{ title: rec.book || "", totalPages: +rec.totalPages || 0, finished: !!rec.finished }];
+}
+const entryBook = (e) => (Number.isInteger(e?.book) ? e.book : 0);
+function bookProgress(rec, i) {
+  let maxTo = 0;
+  for (const k in rec?.days || {}) { const e = rec.days[k]; if (e && entryBook(e) === i) maxTo = Math.max(maxTo, +e.to || 0); }
+  return maxTo;
+}
+const anyFinished = (rec) => booksOf(rec).some((b) => b.finished);
 
 function stats(rec, ym) {
   const n = daysIn(ym), t = todayStr(), tym = t.slice(0, 7), tday = +t.slice(8);
@@ -207,7 +226,7 @@ function stats(rec, ym) {
   for (const k in days) { const e = days[k]; if (!e) continue; pages += +e.pages || 0; maxTo = Math.max(maxTo, +e.to || 0); if (e.done) done++; }
   for (let d = start; d <= judgedEnd; d++) { const e = days[pad(d)]; if (!(e && e.done)) missed++; }
   const monthOver = ym < tym;
-  const bookFine = monthOver && !rec.finished ? 5000 : 0;
+  const bookFine = monthOver && !anyFinished(rec) ? 5000 : 0;
   const upto = ym < tym ? n : ym > tym ? 0 : tday;
   const elapsed = Math.max(0, upto - start + 1);
   return { done, pages, maxTo, missed, bookFine, fine: missed * 1000 + bookFine, elapsed, start, monthOver, judgedEnd };
@@ -250,13 +269,19 @@ function renderBoard() {
   const cards = active.map((id) => {
     const mem = S.members[id], rec = monthRec(id, ym), st = stats(rec, ym);
     total += st.fine;
-    const tp = +rec.totalPages || 0, pct = tp ? Math.min(100, Math.round((st.maxTo / tp) * 100)) : 0;
-    const bookPill = rec.finished ? `<span class="pill ok">완독</span>` : st.monthOver ? `<span class="pill no">미완독 +5,000</span>` : `<span class="pill wait">읽는 중</span>`;
+    const books = booksOf(rec), finN = books.filter((b) => b.finished).length;
+    const bookPill = finN ? `<span class="pill ok">완독 ${finN}권</span>` : st.monthOver ? `<span class="pill no">미완독 +5,000</span>` : `<span class="pill wait">읽는 중</span>`;
     return `<div class="card${id === S.myId ? " me" : ""}">
       <div class="who"><b>${esc(mem.nickname || "이름 없음")}</b>${bookPill}</div>
-      <div class="book">${rec.book ? esc(rec.book) : '<span class="muted">책 제목 미입력</span>'}</div>
-      <div class="bar" aria-hidden="true"><i style="width:${rec.finished ? 100 : pct}%"></i></div>
-      <div class="kv"><span class="muted">진행</span><span class="num">${tp ? `p.${st.maxTo} / ${tp} (${rec.finished ? 100 : pct}%)` : `누적 ${st.pages}쪽`}</span></div>
+      ${books.map((b, i) => {
+        const tp = +b.totalPages || 0, mt = bookProgress(rec, i), pct = b.finished ? 100 : tp ? Math.min(100, Math.round((mt / tp) * 100)) : 0;
+        return `<div class="bk">
+          <div class="book">${b.title ? esc(b.title) : '<span class="muted">책 제목 미입력</span>'}${b.finished ? ' <span class="pill ok">완독</span>' : ""}</div>
+          <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+          <div class="kv"><span class="muted">진행</span><span class="num">${b.finished ? `완독${tp ? ` · ${tp}쪽` : ""}` : tp ? `p.${mt} / ${tp} (${pct}%)` : "총 페이지 미입력"}</span></div>
+        </div>`;
+      }).join("")}
+      <div class="kv"><span class="muted">이달 읽은 쪽수</span><span class="num">${st.pages}쪽</span></div>
       <div class="kv"><span class="muted">달성</span><span class="num">${st.done} / ${st.elapsed}일</span></div>
       <div class="kv"><span class="muted">발전기금</span><span class="num" style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</span></div>
     </div>`;
@@ -295,7 +320,7 @@ function renderDetail() {
   const w = DOW[dowOf(S.ym, d)];
   el.hidden = false;
   el.innerHTML = `<div class="sec-head"><h3>${esc(name)} · ${+S.ym.slice(5)}월 ${d}일 (${w})</h3><button class="link" id="closeDetail">닫기</button></div>` +
-    (e ? `<div class="muted num">${e.from || e.to ? `p.${esc(e.from || "?")} – ${esc(e.to || "?")} · ` : ""}${esc(e.pages || 0)}쪽 · ${e.done ? '<span class="pill ok">달성</span>' : '<span class="pill wait">미달성</span>'}</div>${e.note ? `<div class="body" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.note)}</div>` : '<div class="muted">메모 없음</div>'}`
+    (e ? `${booksOf(rec)[entryBook(e)]?.title ? `<div>《${esc(booksOf(rec)[entryBook(e)].title)}》</div>` : ""}<div class="muted num">${e.from || e.to ? `p.${esc(e.from || "?")} – ${esc(e.to || "?")} · ` : ""}${esc(e.pages || 0)}쪽 · ${e.done ? '<span class="pill ok">달성</span>' : '<span class="pill wait">미달성</span>'}</div>${e.note ? `<div class="body" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.note)}</div>` : '<div class="muted">메모 없음</div>'}`
        : `<div class="muted">이날 기록이 없어요.</div>`);
   $("#closeDetail").onclick = () => { S.detail = null; renderBoard(); };
 }
@@ -313,7 +338,7 @@ function renderFeed() {
   const ym = S.ym, items = [];
   for (const id of Object.keys(S.members)) {
     const rec = monthRec(id, ym); if (!rec?.days) continue;
-    for (const k in rec.days) { const e = rec.days[k]; if (e) items.push({ id, d: +k, e, book: rec.book }); }
+    for (const k in rec.days) { const e = rec.days[k]; if (e) items.push({ id, d: +k, e, book: booksOf(rec)[entryBook(e)]?.title || "" }); }
   }
   items.sort((a, b) => b.d - a.d || (b.e.at || "").localeCompare(a.e.at || ""));
   $("#feed").innerHTML = items.length ? items.map(({ id, d, e, book }) => `
@@ -327,6 +352,7 @@ function renderFeed() {
 let writeChain = Promise.resolve();
 function saveMine(mutate, okMsg) {
   if (!S.db || !S.myId) return;
+  S.dirty = false;
   const cur = structuredClone(S.members[S.myId] || {});
   mutate(cur);
   S.members[S.myId] = cur;
@@ -343,9 +369,12 @@ function ensureMonth(cur, ym) {
   cur.months = cur.months || {};
   if (!cur.months[ym]) {
     const t = todayStr();
-    cur.months[ym] = { book: "", totalPages: 0, finished: false, startDate: t.slice(0, 7) === ym ? t : ym + "-01", days: {} };
+    cur.months[ym] = { books: [{ title: "", totalPages: 0, finished: false }], startDate: t.slice(0, 7) === ym ? t : ym + "-01", days: {} };
   }
-  return cur.months[ym];
+  const r = cur.months[ym];
+  if (!Array.isArray(r.books) || !r.books.length) r.books = booksOf(r).map((b) => ({ ...b }));
+  delete r.book; delete r.totalPages; delete r.finished;
+  return r;
 }
 
 function maxDaySelectable() {
@@ -389,14 +418,13 @@ function renderMine() {
   box.innerHTML = `<div class="mine">
     <div class="panel form">
       <h3>${mnum}월의 책</h3>
-      <div class="field"><label for="bookTitle">도서 제목</label><input type="text" id="bookTitle" maxlength="80" value="${esc(rec?.book || "")}" placeholder="이번 달에 읽을 책"></div>
-      <div class="field"><label for="bookPages">총 페이지</label><input type="number" id="bookPages" min="0" inputmode="numeric" value="${rec?.totalPages || ""}" placeholder="예: 320"></div>
-      <label class="check"><input type="checkbox" id="bookDone" ${rec?.finished ? "checked" : ""}> 완독했어요</label>
-      <div class="btns"><button class="btn" id="bookSave" ${ro}>${rec ? "책 정보 저장" : "이 달 책 등록"}</button></div>
-      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!rec.finished && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}</div>` : ""}
+      <div class="books" id="bookRows">${(rec ? booksOf(rec) : [{ title: "", totalPages: 0, finished: false }]).map((b, i) => bookRow(i, b)).join("")}</div>
+      <div class="btns"><button class="btn" id="bookSave" ${ro}>${rec ? "책 정보 저장" : "이 달 책 등록"}</button><button class="btn ghost" id="bookAdd" ${ro}>+ 책 추가</button></div>
+      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!anyFinished(rec) && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}</div>` : ""}
     </div>
     <div class="panel form" id="dayPanel">
       ${maxD ? `<div class="sec-head"><h3>하루 독서 인증</h3><span class="muted" id="dayLbl"></span></div>
+      ${rec && booksOf(rec).length > 1 ? `<div class="field"><label for="dayBook">읽은 책</label><select id="dayBook">${booksOf(rec).map((b, i) => `<option value="${i}">${esc(b.title || `${i + 1}번째 책`)}${b.finished ? " (완독)" : ""}</option>`).join("")}</select></div>` : ""}
       <div class="row">
         <div class="field"><label for="dayDate">날짜</label><input type="date" id="dayDate" min="${S.ym}-01" max="${S.ym}-${pad(maxD)}"></div>
         <div class="field"><label for="pFrom">시작 페이지</label><input type="number" id="pFrom" min="0" inputmode="numeric"></div>
@@ -410,9 +438,37 @@ function renderMine() {
     </div>
   </div>`;
 
+  const readRows = () => [...document.querySelectorAll("#bookRows .book-row")].map((row) => ({
+    saved: row.dataset.saved === "1",
+    title: row.querySelector(".bk-title").value.trim(),
+    totalPages: Math.max(0, parseInt(row.querySelector(".bk-pages").value, 10) || 0),
+    finished: row.querySelector(".bk-done").checked,
+  }));
   $("#bookSave").onclick = () => {
-    const book = $("#bookTitle").value.trim(), tp = Math.max(0, parseInt($("#bookPages").value, 10) || 0), fin = $("#bookDone").checked;
-    saveMine((c) => { const r = ensureMonth(c, S.ym); r.book = book; r.totalPages = tp; r.finished = fin; }, fin ? "완독 축하해요!" : "책 정보를 저장했어요");
+    const rows = readRows().filter((b, i) => b.saved || i === 0 || b.title);
+    const prevFin = booksOf(rec).filter((b) => b.finished).length;
+    const books = rows.map(({ title, totalPages, finished }) => ({ title, totalPages, finished }));
+    const newFin = books.filter((b) => b.finished).length;
+    saveMine((c) => { const r = ensureMonth(c, S.ym); r.books = books; }, newFin > prevFin ? "완독 축하해요!" : "책 정보를 저장했어요");
+  };
+  $("#bookAdd").onclick = () => {
+    const box = $("#bookRows"), n = box.querySelectorAll(".book-row").length;
+    box.insertAdjacentHTML("beforeend", bookRow(n, { title: "", totalPages: 0, finished: false }, false));
+    S.dirty = true;
+    box.lastElementChild.querySelector(".bk-title").focus();
+  };
+  $("#bookRows").onclick = (ev) => {
+    const b = ev.target.closest(".bk-del"); if (!b) return;
+    const row = b.closest(".book-row"), i = [...$("#bookRows").children].indexOf(row);
+    if (row.dataset.saved !== "1") { row.remove(); return; }
+    const used = Object.values(rec?.days || {}).some((e) => e && entryBook(e) === i);
+    if (used) return toast("이 책으로 남긴 인증 기록이 있어서 지울 수 없어요");
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "정말 삭제?"; return; }
+    saveMine((c) => {
+      const r = ensureMonth(c, S.ym);
+      r.books.splice(i, 1);
+      for (const k in r.days || {}) { const e = r.days[k]; if (e && entryBook(e) > i) e.book = entryBook(e) - 1; }
+    }, "책을 목록에서 지웠어요");
   };
   if (!maxD) return;
   if (!S.selDay || S.selDay > maxD) S.selDay = maxD;
@@ -426,6 +482,7 @@ function renderMine() {
   };
   $("#pFrom").oninput = recalc; $("#pTo").oninput = recalc;
   $("#pCount").oninput = () => { if (!doneTouched) doneBox.checked = (parseInt($("#pCount").value, 10) || 0) >= 10; };
+  if ($("#dayBook")) $("#dayBook").onchange = () => { if (!monthRec(S.myId, S.ym)?.days?.[pad(S.selDay)]) autoFrom(); };
   $("#dayDate").onchange = () => { const v = $("#dayDate").value; if (v && v.slice(0, 7) === S.ym) { S.selDay = +v.slice(8); fillDayForm(); } };
   fillDayForm.reset = () => (doneTouched = false);
   $("#daySave").onclick = () => {
@@ -435,7 +492,7 @@ function renderMine() {
     saveMine((c) => {
       const r = ensureMonth(c, S.ym);
       r.days = r.days || {};
-      r.days[pad(d)] = { from: isNaN(from) ? null : from, to: isNaN(to) ? null : to, pages, note, done, at: new Date().toISOString() };
+      r.days[pad(d)] = { book: $("#dayBook") ? +$("#dayBook").value : 0, from: isNaN(from) ? null : from, to: isNaN(to) ? null : to, pages, note, done, at: new Date().toISOString() };
     }, done ? `${d}일 인증 완료!` : `${d}일 기록을 저장했어요`);
     S.detail = { id: S.myId, d };
   };
@@ -458,12 +515,34 @@ function fillDayForm() {
   $("#dayNote").value = e?.note || "";
   $("#dayDone").checked = !!e?.done;
   const del = $("#dayDel"); del.hidden = !e; del.dataset.confirm = ""; del.textContent = "기록 삭제";
-  if (!e) {
-    const days = monthRec(S.myId, S.ym)?.days || {};
-    let last = 0; for (const k in days) if (+k < d && days[k]?.to) last = Math.max(last, +days[k].to);
-    if (last) $("#pFrom").value = last + 1;
+  const sel = $("#dayBook");
+  if (sel) {
+    const books = booksOf(monthRec(S.myId, S.ym));
+    let idx = e ? entryBook(e) : books.findIndex((b) => !b.finished);
+    if (idx < 0 || idx >= books.length) idx = books.length - 1;
+    sel.value = String(idx);
   }
+  if (!e) autoFrom();
   fillDayForm.reset?.();
+}
+
+// 같은 책으로 마지막에 읽은 페이지 다음부터 시작 페이지를 채워 줌
+function autoFrom() {
+  const d = S.selDay, days = monthRec(S.myId, S.ym)?.days || {}, bi = $("#dayBook") ? +$("#dayBook").value : 0;
+  let last = 0;
+  for (const k in days) { const x = days[k]; if (x && +k < d && entryBook(x) === bi && x.to) last = Math.max(last, +x.to); }
+  $("#pFrom").value = last ? last + 1 : "";
+}
+
+function bookRow(i, b, saved = true) {
+  return `<div class="book-row" data-saved="${saved ? 1 : 0}">
+    <div class="row-head"><span class="lbl">${i + 1}번째 책</span>${i > 0 ? `<button type="button" class="link bk-del">삭제</button>` : ""}</div>
+    <div class="field"><label for="bkTitle${i}">도서 제목</label><input type="text" class="bk-title" id="bkTitle${i}" maxlength="80" value="${esc(b.title || "")}" placeholder="${i ? "추가로 읽을 책" : "이번 달에 읽을 책"}"></div>
+    <div class="row">
+      <div class="field"><label for="bkPages${i}">총 페이지</label><input type="number" class="bk-pages" id="bkPages${i}" min="0" inputmode="numeric" value="${b.totalPages || ""}" placeholder="예: 320"></div>
+      <label class="check" style="align-self:end;padding-bottom:8px"><input type="checkbox" class="bk-done" ${b.finished ? "checked" : ""}> 완독</label>
+    </div>
+  </div>`;
 }
 
 function renderAll(rebuildMine = true) {
@@ -475,13 +554,15 @@ function renderAll(rebuildMine = true) {
 }
 function refreshMyStats() {
   // keep typed inputs; rebuild my panel only when nothing is being edited
+  if (S.dirty) return;
   const a = document.activeElement;
-  if (a && $("#mine").contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return;
+  if (a && $("#mine").contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
   const keep = S.selDay; renderMine(); S.selDay = keep; fillDayForm();
 }
 
-$("#prevM").onclick = () => { S.ym = shiftYm(S.ym, -1); S.selDay = null; S.detail = null; renderAll(); };
-$("#nextM").onclick = () => { S.ym = shiftYm(S.ym, 1); S.selDay = null; S.detail = null; renderAll(); };
+$("#mine").addEventListener("input", () => (S.dirty = true));
+$("#prevM").onclick = () => { S.dirty = false; S.ym = shiftYm(S.ym, -1); S.selDay = null; S.detail = null; renderAll(); };
+$("#nextM").onclick = () => { S.dirty = false; S.ym = shiftYm(S.ym, 1); S.selDay = null; S.detail = null; renderAll(); };
 
 renderAll();
 
