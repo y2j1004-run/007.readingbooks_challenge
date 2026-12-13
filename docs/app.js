@@ -36,6 +36,18 @@ function bookProgress(rec, i) {
   return maxTo;
 }
 const anyFinished = (rec) => booksOf(rec).some((b) => b.finished);
+// 그 달에 처음 완독한 날(일). 이 날 다음부터 월말까지는 미인증이어도 발전기금 면제
+function finishDay(rec, ym) {
+  let m = 0;
+  for (const b of booksOf(rec)) {
+    if (b.finished && typeof b.finishedDate === "string" && b.finishedDate.slice(0, 7) === ym) {
+      const d = +b.finishedDate.slice(8);
+      if (d && (!m || d < m)) m = d;
+    }
+  }
+  return m;
+}
+const defaultFinishDate = (ym) => { const t = todayStr(); return t.slice(0, 7) === ym ? t : t.slice(0, 7) > ym ? ym + "-" + pad(daysIn(ym)) : ""; };
 
 function stats(rec, ym) {
   const n = daysIn(ym), t = todayStr(), tym = t.slice(0, 7), tday = +t.slice(8);
@@ -45,12 +57,14 @@ function stats(rec, ym) {
   const days = rec.days || {};
   let done = 0, pages = 0, maxTo = 0, missed = 0;
   for (const k in days) { const e = days[k]; if (!e) continue; pages += +e.pages || 0; maxTo = Math.max(maxTo, +e.to || 0); if (e.done) done++; }
-  for (let d = start; d <= judgedEnd; d++) { const e = days[pad(d)]; if (!(e && e.done)) missed++; }
+  const finDay = finishDay(rec, ym);
+  const reqEnd = finDay ? Math.min(judgedEnd, finDay) : judgedEnd;
+  for (let d = start; d <= reqEnd; d++) { const e = days[pad(d)]; if (!(e && e.done)) missed++; }
   const monthOver = ym < tym;
   const bookFine = monthOver && !anyFinished(rec) ? 5000 : 0;
   const upto = ym < tym ? n : ym > tym ? 0 : tday;
-  const elapsed = Math.max(0, upto - start + 1);
-  return { done, pages, maxTo, missed, bookFine, fine: missed * 1000 + bookFine, elapsed, start, monthOver, judgedEnd };
+  const elapsed = Math.max(0, (finDay ? Math.min(upto, finDay) : upto) - start + 1);
+  return { done, pages, maxTo, missed, bookFine, fine: missed * 1000 + bookFine, elapsed, start, monthOver, judgedEnd, finDay };
 }
 
 function cellState(rec, ym, d, st) {
@@ -58,6 +72,7 @@ function cellState(rec, ym, d, st) {
   if (e && e.done) return "done";
   if (e) return "part";
   if (!rec || d < st.start) return "pre";
+  if (st.finDay && d > st.finDay) return "exempt";
   if (d <= st.judgedEnd) return "miss";
   const t = todayStr();
   if (ym === t.slice(0, 7) && d === +t.slice(8)) return "today";
@@ -289,7 +304,7 @@ function renderMine() {
       <h3>${mnum}월의 책</h3>
       <div class="books" id="bookRows">${(rec ? booksOf(rec) : [{ title: "", totalPages: 0, finished: false }]).map((b, i) => bookRow(i, b)).join("")}</div>
       <div class="btns"><button class="btn" id="bookSave">${rec ? "책 정보 저장" : "이 달 책 등록"}</button><button class="btn ghost" id="bookAdd">+ 책 추가</button></div>
-      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!anyFinished(rec) && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}</div>` : ""}
+      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!anyFinished(rec) && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}${st.finDay ? `<span class="muted">${mnum}/${st.finDay} 완독 · 이후 면제</span>` : ""}</div>` : ""}
     </div>
     <div class="panel form" id="dayPanel">
       ${maxD ? `<div class="sec-head"><h3>하루 독서 인증</h3><span class="muted" id="dayLbl"></span></div>
@@ -312,11 +327,15 @@ function renderMine() {
     title: row.querySelector(".bk-title").value.trim(),
     totalPages: Math.max(0, parseInt(row.querySelector(".bk-pages").value, 10) || 0),
     finished: row.querySelector(".bk-done").checked,
+    finishedDate: row.querySelector(".bk-date").value || "",
   }));
   $("#bookSave").onclick = () => {
     const rows = readRows().filter((b, i) => b.saved || i === 0 || b.title);
     const prevFin = booksOf(rec).filter((b) => b.finished).length;
-    const books = rows.map(({ title, totalPages, finished }) => ({ title, totalPages, finished }));
+    const books = rows.map(({ title, totalPages, finished, finishedDate }) => {
+      const fd = finished ? (finishedDate && finishedDate.slice(0, 7) === S.ym ? finishedDate : defaultFinishDate(S.ym)) : "";
+      return fd ? { title, totalPages, finished, finishedDate: fd } : { title, totalPages, finished };
+    });
     const newFin = books.filter((b) => b.finished).length;
     saveMine((c) => { const r = ensureMonth(c, S.ym); r.books = books; }, newFin > prevFin ? "완독 축하해요!" : "책 정보를 저장했어요");
   };
@@ -325,6 +344,12 @@ function renderMine() {
     box.insertAdjacentHTML("beforeend", bookRow(n, { title: "", totalPages: 0, finished: false }, false));
     S.dirty = true;
     box.lastElementChild.querySelector(".bk-title").focus();
+  };
+  $("#bookRows").onchange = (ev) => {
+    const cb = ev.target.closest(".bk-done"); if (!cb) return;
+    const row = cb.closest(".book-row"), f = row.querySelector(".bk-date-f"), inp = row.querySelector(".bk-date");
+    f.hidden = !cb.checked;
+    if (cb.checked && !inp.value) inp.value = defaultFinishDate(S.ym);
   };
   $("#bookRows").onclick = (ev) => {
     const b = ev.target.closest(".bk-del"); if (!b) return;
@@ -411,6 +436,7 @@ function bookRow(i, b, saved = true) {
       <div class="field"><label for="bkPages${i}">총 페이지</label><input type="number" class="bk-pages" id="bkPages${i}" min="0" inputmode="numeric" value="${b.totalPages || ""}" placeholder="예: 320"></div>
       <label class="check" style="align-self:end;padding-bottom:8px"><input type="checkbox" class="bk-done" ${b.finished ? "checked" : ""}> 완독</label>
     </div>
+    <div class="field bk-date-f"${b.finished ? "" : " hidden"}><label for="bkDate${i}">완독한 날</label><input type="date" class="bk-date" id="bkDate${i}" min="${S.ym}-01" max="${S.ym}-${pad(maxDaySelectable() || daysIn(S.ym))}" value="${esc(b.finishedDate || "")}"></div>
   </div>`;
 }
 

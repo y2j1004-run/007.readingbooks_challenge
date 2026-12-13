@@ -135,3 +135,5 @@ select { font: inherit; color: var(--ink); background: var(--paper); border: 1px
 .book-row { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .book-row input[type=text], .book-row input[type=number] { background: var(--surface); }
 .book-row .row-head { display: flex; justify-content: space-between; align-items: center; }
+.cell.exempt { background: transparent; }
+.cell.exempt::after { content: ""; width: 10px; height: 2px; border-radius: 1px; background: var(--accent); opacity: 0.6; }
