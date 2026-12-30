@@ -1,4 +1,5 @@
 <title>한 달 한 권 챌린지</title>
+<meta name="claude:search" content="독서 챌린지 모임이 함께 쓰는 기록 보드입니다. 참여자가 이달의 책을 등록하고 매일 읽은 페이지와 소감을 인증하면, 모두의 달성현황과 발전기금, 독서 노트를 한 화면에서 볼 수 있습니다. 날짜별 인증 표와 책별 진행 막대가 있는 독서 습관 트래커입니다.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
@@ -153,7 +154,8 @@ select { font: inherit; color: var(--ink); background: var(--paper); border: 1px
       <span class="rule">매일 최소 10페이지 읽고 인증</span>
       <span class="rule">한 달에 책 한 권</span>
       <span class="rule">완독하면 남은 날 면제</span>
-      <span class="rule fee">미인증 하루 1,000원</span>
+      <span class="rule">미인증 월 3회까지 면제</span>
+      <span class="rule fee">4회째부터 1회 1,000원</span>
       <span class="rule fee">한 달 책 미완독 5,000원 (커피값)</span>
     </div>
     <div class="meet" id="meet"></div>
@@ -172,7 +174,7 @@ select { font: inherit; color: var(--ink); background: var(--paper); border: 1px
     <div class="legend">
       <span><i class="cell done">✓</i>달성</span>
       <span><i class="cell part"></i>기록했지만 미달성</span>
-      <span><i class="cell miss"></i>미인증 (1,000원)</span>
+      <span><i class="cell miss"></i>미인증 (월 3회 면제, 4회째부터 1,000원)</span>
       <span><i class="cell exempt"></i>완독 후 면제</span>
       <span><i class="cell today"></i>오늘</span>
       <span>칸을 누르면 그날 기록을 볼 수 있어요</span>
@@ -232,6 +234,8 @@ function finishDay(rec, ym) {
 }
 const defaultFinishDate = (ym) => { const t = todayStr(); return t.slice(0, 7) === ym ? t : t.slice(0, 7) > ym ? ym + "-" + pad(daysIn(ym)) : ""; };
 
+// 한 달에 미인증 3회까지는 면제, 4회째부터 1회 1,000원
+const FREE_MISSES = 3;
 function stats(rec, ym) {
   const n = daysIn(ym), t = todayStr(), tym = t.slice(0, 7), tday = +t.slice(8);
   let start = 1;
@@ -247,7 +251,7 @@ function stats(rec, ym) {
   const bookFine = monthOver && !anyFinished(rec) ? 5000 : 0;
   const upto = ym < tym ? n : ym > tym ? 0 : tday;
   const elapsed = Math.max(0, (finDay ? Math.min(upto, finDay) : upto) - start + 1);
-  return { done, pages, maxTo, missed, bookFine, fine: missed * 1000 + bookFine, elapsed, start, monthOver, judgedEnd, finDay };
+  return { done, pages, maxTo, missed, bookFine, fine: Math.max(0, missed - FREE_MISSES) * 1000 + bookFine, elapsed, start, monthOver, judgedEnd, finDay };
 }
 
 function cellState(rec, ym, d, st) {
@@ -439,7 +443,7 @@ function renderMine() {
       <h3>${mnum}월의 책</h3>
       <div class="books" id="bookRows">${(rec ? booksOf(rec) : [{ title: "", totalPages: 0, finished: false }]).map((b, i) => bookRow(i, b)).join("")}</div>
       <div class="btns"><button class="btn" id="bookSave" ${ro}>${rec ? "책 정보 저장" : "이 달 책 등록"}</button><button class="btn ghost" id="bookAdd" ${ro}>+ 책 추가</button></div>
-      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!anyFinished(rec) && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}${st.finDay ? `<span class="muted">${mnum}/${st.finDay} 완독 · 이후 면제</span>` : ""}</div>` : ""}
+      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일${st.missed <= FREE_MISSES ? ` <span class="muted">(면제 ${FREE_MISSES - st.missed}회 남음)</span>` : ""}</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!anyFinished(rec) && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}${st.finDay ? `<span class="muted">${mnum}/${st.finDay} 완독 · 이후 면제</span>` : ""}</div>` : ""}
     </div>
     <div class="panel form" id="dayPanel">
       ${maxD ? `<div class="sec-head"><h3>하루 독서 인증</h3><span class="muted" id="dayLbl"></span></div>

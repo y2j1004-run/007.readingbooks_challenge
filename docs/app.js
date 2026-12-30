@@ -49,6 +49,8 @@ function finishDay(rec, ym) {
 }
 const defaultFinishDate = (ym) => { const t = todayStr(); return t.slice(0, 7) === ym ? t : t.slice(0, 7) > ym ? ym + "-" + pad(daysIn(ym)) : ""; };
 
+// 한 달에 미인증 3회까지는 면제, 4회째부터 1회 1,000원
+const FREE_MISSES = 3;
 function stats(rec, ym) {
   const n = daysIn(ym), t = todayStr(), tym = t.slice(0, 7), tday = +t.slice(8);
   let start = 1;
@@ -64,7 +66,7 @@ function stats(rec, ym) {
   const bookFine = monthOver && !anyFinished(rec) ? 5000 : 0;
   const upto = ym < tym ? n : ym > tym ? 0 : tday;
   const elapsed = Math.max(0, (finDay ? Math.min(upto, finDay) : upto) - start + 1);
-  return { done, pages, maxTo, missed, bookFine, fine: missed * 1000 + bookFine, elapsed, start, monthOver, judgedEnd, finDay };
+  return { done, pages, maxTo, missed, bookFine, fine: Math.max(0, missed - FREE_MISSES) * 1000 + bookFine, elapsed, start, monthOver, judgedEnd, finDay };
 }
 
 function cellState(rec, ym, d, st) {
@@ -304,7 +306,7 @@ function renderMine() {
       <h3>${mnum}월의 책</h3>
       <div class="books" id="bookRows">${(rec ? booksOf(rec) : [{ title: "", totalPages: 0, finished: false }]).map((b, i) => bookRow(i, b)).join("")}</div>
       <div class="btns"><button class="btn" id="bookSave">${rec ? "책 정보 저장" : "이 달 책 등록"}</button><button class="btn ghost" id="bookAdd">+ 책 추가</button></div>
-      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!anyFinished(rec) && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}${st.finDay ? `<span class="muted">${mnum}/${st.finDay} 완독 · 이후 면제</span>` : ""}</div>` : ""}
+      ${st ? `<div class="mystats"><span>달성 <b>${st.done}/${st.elapsed}</b>일</span><span>미인증 <b>${st.missed}</b>일${st.missed <= FREE_MISSES ? ` <span class="muted">(면제 ${FREE_MISSES - st.missed}회 남음)</span>` : ""}</span><span>발전기금 <b style="color:${st.fine ? "var(--warn)" : "inherit"}">${won(st.fine)}</b></span>${!anyFinished(rec) && !st.monthOver ? `<span class="muted">미완독시 월말 +5,000원</span>` : ""}${st.finDay ? `<span class="muted">${mnum}/${st.finDay} 완독 · 이후 면제</span>` : ""}</div>` : ""}
     </div>
     <div class="panel form" id="dayPanel">
       ${maxD ? `<div class="sec-head"><h3>하루 독서 인증</h3><span class="muted" id="dayLbl"></span></div>
