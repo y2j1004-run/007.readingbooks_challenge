@@ -1,0 +1,11 @@
+{
+  "name": "reading-monthly-report",
+  "private": true,
+  "description": "한 달 한 권 챌린지 월간 결산 A4 이미지 생성",
+  "scripts": { "report": "node gen.js" },
+  "dependencies": {
+    "@fontsource/gowun-batang": "^5",
+    "@fontsource/ibm-plex-mono": "^5",
+    "@fontsource/ibm-plex-sans-kr": "^5"
+  }
+}
